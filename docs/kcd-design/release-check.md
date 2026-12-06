@@ -35,3 +35,12 @@ Privat kontaktkonfigurasjon og besøkstellerens konfigurasjon er ikke med i utva
 Tidligere offentlige filer er sikkerhetskopiert, og frontendfilene er kontrollert mot b46de74 før erstatning.
 
 Lokal kjørejournal og datakorreksjon: `local-results/kcd-design-release-2026-12-06/` i operatørens arbeidsområde.
+
+## Endelig lokal kontroll
+
+Kodehead `fbc718c`, macOS, Chromium, Node og Catalog-checkout, med BOOTDISK_ARCHIVE_DATA satt til
+pakken over: **463 tester, 404 bestått, 0 feil, 59 hoppet over** (264 sekunder).
+Alle 59 hopp krever PHP, som ikke er installert lokalt; de er ikke regnet som bestått.
+Alle tre RealArchiveAcceptance-kontroller og alle seks nettleserkontroller av det nye designet bestod.
+De tre testene som feilet i Claudes miljø bestod også i denne kjøringen.
+Senere dokumentasjonscommit endrer ikke den testede koden.
