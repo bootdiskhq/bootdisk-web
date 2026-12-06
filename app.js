@@ -211,9 +211,46 @@ function renderCdMenuLink(entry, menus, addGuide) {
   document.querySelector(".entry-head").append(paragraph);
 }
 
+/* Designforsøket (cd-uttrykk.css): sidemeny med nabopostene på samme CD, slik programsidene i
+ * K-CD-menyen viste valgene i samme del av menyen. Bygges bare fra den allerede lastede
+ * indeksen, i indeksens rekkefølge; ingen nye forespørsler. */
+const CD_SIDEMENU_REACH = 5;
+function renderCdSidemenu(index, entry) {
+  const menu = document.querySelector("#cd-sidemenu");
+  if (!menu || !entry.medium_id) return;
+  const rows = index.entries.filter(item => item.medium_id === entry.medium_id);
+  const position = rows.findIndex(item => item.entry === entry.entry);
+  if (position < 0) return;
+  const start = Math.max(0, Math.min(position - CD_SIDEMENU_REACH, rows.length - (2 * CD_SIDEMENU_REACH + 1)));
+  const shown = rows.slice(start, start + 2 * CD_SIDEMENU_REACH + 1);
+  const label = entry.medium ?? rows[position].medium ?? entry.medium_id;
+  const cdHref = `archive.html?medium=${encodeURIComponent(entry.medium_id)}`;
+  const heading = menu.querySelector("#cd-sidemenu-medium");
+  heading.textContent = label;
+  heading.href = cdHref;
+  menu.querySelector("#cd-sidemenu-position").textContent = `Post ${position + 1} av ${rows.length} på CD-en`;
+  menu.querySelector("#cd-sidemenu-list").replaceChildren(...shown.map(row => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = `index.html?entry=${encodeURIComponent(row.entry)}`;
+    link.textContent = entryName(row);
+    if (row.entry === entry.entry) link.setAttribute("aria-current", "page");
+    item.append(link);
+    return item;
+  }));
+  const all = menu.querySelector("#cd-sidemenu-all");
+  all.href = cdHref;
+  all.textContent = `Alle ${rows.length} poster på ${label}`;
+  menu.hidden = false;
+}
+
 async function render() {
   const entryId = requestedEntry();
-  if (!entryId) return;
+  if (!entryId) {
+    // Forsiden: «Forside» er gjeldende side i hovedmenyen.
+    document.querySelector('.site-nav a[href="./"]')?.setAttribute("aria-current", "page");
+    return;
+  }
   const dataUrl = `data/${entryId}.json`;
   const registryRequest = typeof loadRegistry === "function" ? loadRegistry().catch(error => { console.warn(error); return null; }) : Promise.resolve(null);
   const menusRequest = typeof loadCdMenus === "function" ? loadCdMenus() : Promise.resolve(null);
@@ -279,6 +316,7 @@ async function render() {
     link.hidden = false;
   }
   bindArrowNavigation(previous, next);
+  renderCdSidemenu(index, entry);
 
   const icon = assetFor(entry.assets ?? [], "icon") ?? assetFor(entry.assets ?? [], "screenshot");
   const shot = assetFor(entry.assets ?? [], "screenshot");
