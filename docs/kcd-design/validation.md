@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Base | Web main `b46de748d1e571c6d55df09577349dd7fc042fd1` (PR #90). origin/main var uendret da arbeidet startet og da det ble avsluttet, 6. desember 2026. |
-| Testet head | Se PR-en; testene og kontrollene under er kjørt på den siste head-en der (`HEAD_PLACEHOLDER`). |
+| Testet head | `75278e1` (kode og sider). Senere commits på grenen endrer bare `docs/kcd-design/`; `git diff 75278e1 HEAD -- . ":!docs"` er tom. |
 | Nettleser | Chromium (Playwright 1.65.3, build chromium-1243, Linux), Python 3.13 |
 | Referanse | [reference.md](reference.md) |
 | Forslag | [beslutningsnotat.md](beslutningsnotat.md) (Foreslått) |
