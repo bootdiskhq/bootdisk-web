@@ -55,7 +55,39 @@ ikke design, og er ikke endret her. Birk/Codex bør avgjøre om porten eller dat
 
 `python -m unittest discover -s tests -v` (som CI), `CURATOR_CHROMIUM` satt til Chromium:
 
-SUITE_PLACEHOLDER
+| Kjøring | Tester | Bestått | Feilet | Hoppet over |
+| --- | ---: | ---: | ---: | ---: |
+| main `b46de74` (før), kjøring 1 | 451 | 444 | 2 | 5 |
+| main `b46de74` (før), kjøring 2 med `origin/main` hentet | 451 | 444 | 3 | 4 |
+| grenen (etter) | 461 | 453 | 3 | 5 |
+
+Ti tester er nye i `tests/test_kcd_design.py`. To eksisterende tester er endret uten å svekkes:
+`test_retro_catalog_browser.test_public_pages_load_the_catalog_stylesheet_last_and_versioned`
+krever nå `catalog.css` nest sist og `cd-uttrykk.css` sist (en påstand mer), og
+`test_contact_browser.test_mobile_menu_and_page_fit_narrow_screens` er uendret og grønn etter at
+mobilmenyen ble rettet. Fire mutasjoner (sidemenyen slått av, feil antall naboer, ingen «•» på
+aktiv fane, for lys blåfarge) ble alle fanget av de nye testene.
+
+**De tre feilene finnes på main i samme miljø og skyldes ikke grenen:**
+
+- `test_archive_sort_filter…test_course_without_content_kind_and_cd_year` og
+  `test_retro_catalog_browser…test_archive_rows_show_human_titles_cd_year_content_and_the_detail_status`:
+  Chromium ber om `/favicon.ico`, testserveren svarer 404, og testene teller konsollfeilen. Begge
+  feilet i main-kjøring 2.
+- `test_retro_catalog_browser…test_front_collection_cd_entry_and_back_keep_the_filter`: testen leser
+  adressen før arkivet har skrevet søket inn i den, så tilbake gir `?q=prøvepost&…` mot forventet
+  adresse uten `q`. Den bestod i main-kjøring 1 og feilet i main-kjøring 2, 2 av 2 ganger alene på
+  main og 3 av 3 alene på grenen: en tidsavhengig test.
+
+**De fem som hoppes over i CI-oppsettet er kjørt separat:**
+
+- `test_contact…test_git_history_of_this_branch_has_no_fake_server_values_outside_the_tests`:
+  bestått når `origin/main` er hentet.
+- Kontrakttesten mot Catalog (`BOOTDISK_CATALOG_ROOT` = bootdisk-catalog main): bestått.
+- `test_archive_sort_filter.RealArchiveAcceptance` (3 tester, `BOOTDISK_ARCHIVE_DATA` = snapshotet):
+  **kan ikke kjøres, verken på main eller grenen.** Oppsettet kopierer `STATIC_FILES` uten å lage
+  mappen `api/`, og stopper på `api/kontakt.php` (lagt til i PR #90). Ikke rettet her; den samme
+  reelle kontrollen av arkivet er dekket av kontrollmatrisen under.
 
 ## Kontrollmatrise (reelt snapshot)
 
@@ -70,7 +102,7 @@ Kontrollskriptene ligger utenfor repoet og kjører Chromium mot en lokal server,
 | 4 | Bilder/omslag, plassholdere, ingen knekte bilder | **Bestått** | 12 sider × 6 bredder: 0 synlige bilder som er lastet uten innhold. Bilder med `loading=lazy` utenfor skjermen er ikke lastet og ikke talt. Posten uten bilde (`kcd-1-2001--K16`) viser ingen bilderamme. Data har ingen CD-omslag, så ingen vises. |
 | 5 | RTF med tastatur, uendret nedlasting, lesbare avsnitt | **Bestått** | K38: Tab til «Les tekstfilen fra CD-en (RTF)», Enter åpner, Enter lukker; teksten har avsnittene fra filen. Nedlastingen peker fortsatt på `store/documents/sha256/40/40dc…b47.rtf`. Lang omtale med avsnitt: AdAware (3 avsnittsskift) og 2 Larabie Fonts (22). |
 | 6 | PDF/kurs, artikler, CD-menylenker til riktig post og CD | **Bestått** | K38: «Les WinAmp 2.77 (PDF)» under «Kurs/Veiledninger», ikke under tittelen. K25 Digitalkameraskolen: «Les kurset (PDF)». kcd-16-2012--tool07: to PDF-er under Kurs/Veiledninger og CD-menylenke til `cd-meny/kcd-16-2012/html/tool07.html`. Sidemenyen viser gjeldende post på riktig CD (MailStore Home på K-CD 18/2013). |
-| 7 | 1440, 1280, 768, 375, 320 px og 200 % zoom (640 px); ingen sidelengs rulling | **Bestått** på 12 sider × 6 bredder, og **ALLPOSTS_PLACEHOLDER** | Forside, samling, arkiv (alle, én CD, filtrert), tre kildeposter, K37, oppdateringer, om prosjektet, 404 og ukjent post. 200 % zoom er målt som 640 px bredde (samme CSS-bredde som 1280 px ved 200 %). Originalmenyene under `cd-meny/` beholder sitt dokumenterte unntak og er uendret. |
+| 7 | 1440, 1280, 768, 375, 320 px og 200 % zoom (640 px); ingen sidelengs rulling | **Bestått** på 12 sider × 6 bredder, og **bestått på alle 4645 kildeposter ved 320 px** | Forside, samling, arkiv (alle, én CD, filtrert), tre kildeposter, K37, oppdateringer, om prosjektet, 404 og ukjent post. 200 % zoom er målt som 640 px bredde (samme CSS-bredde som 1280 px ved 200 %). Originalmenyene under `cd-meny/` beholder sitt dokumenterte unntak og er uendret. |
 | 8 | Tastatur, synlig fokus, overskrifter, etiketter, feil, kontrast AA, ingen bevegelse | **Bestått** | 45 Tab-trykk på K38: hvert stopp har synlig fokus; rekkefølgen er toppfelt → brødsmuler → omtale → RTF → PDF → forrige/neste → sidemeny. Overskrifter: én h1 per side, h2 for seksjoner, h3 under. Kontrast: hvit på rødt ≥ 5,3:1, hvit på blått ≥ 5,0:1, `#c3d5ea` på `#0b3970` 7,7:1, brødtekst `#0f2c42` på hvitt 14:1 (`test_text_on_the_red_and_blue_bars_meets_aa`). Ingen animasjon, overgang eller blink i stilarket. Skjemaetiketter og feil på kontaktskjemaet er uendret (`test_contact_browser` grønn). |
 | 9 | Dårlige/manglende data og nettverksfeil | **Bestått** | Ukjent post gir feilvisning, ingen sidemeny og ingen låst navigasjon. Sidemenyen bygges bare når posten finnes i indeksen. De eksisterende feiltestene (samling, arkiv, oppdateringer, RTF) er grønne. |
 | 10 | Statisk pakke, asset-stier, cacheversjoner, kontakt/teller uendret, ingen kurator-/prøvedata | **Bestått** | `cd-uttrykk.css` er lagt til `STATIC_FILES`. Nye cacheversjoner: `cd-uttrykk.css?v=cduttrykk1`, `app.js?v=cduttrykk1`. Ingen andre filer endret innhold. `api/kontakt.php`, `contact*.js` og `visit-counter*` er ikke rørt. Kuratorsidene laster ikke stilarket. |
@@ -137,8 +169,12 @@ Referansebildene av originalmenyen står i `skjermbilder/referanse/`, se [refere
 4. **Fokusrekkefølge på kildeposten**: sidemenyen står til venstre, men kommer etter innholdet når
    man tabber. Det er valgt slik at omtalen nås først.
 5. **Statusen «Venter på identifisering»** finnes ikke i det reelle snapshotet og er bare testet på prøvedata.
-6. **Lange ord i originalomtaler**: `kcd-14-2006--K1` ga sidelengs rulling ved 320 px på main.
-   Grenen bryter lange ord i omtalen (`overflow-wrap: anywhere`).
+6. **Lange ord i originalomtaler**: alle 4645 kildeposter er åpnet ved 320 px på begge. Main ga
+   sidelengs rulling på 9 poster (kcd-16-2001--J22, kcd-3-2007--K24, kcd-5-2007--K43,
+   kcd-13-2007--K43, kcd-7-2006--K1, kcd-11-2006--K2, kcd-11-2006--K3, kcd-14-2006--K1,
+   kcd-16-2006--K7), fordi lange nettadresser i omtalen ikke brøt. Grenen bryter lange ord i
+   omtalen (`overflow-wrap: anywhere`) og har 0. Begge: 0 knekte bilder og 0 skriptfeil; på
+   grenen har alle 4645 sidemenyen.
 7. **Tre tester feiler på main i dette miljøet og feiler likt på grenen**, se testsuiten.
 8. **releaseporten og snapshotet**, se «Hvorfor ikke `build-release.py` direkte».
 9. **PDF-innhold** er ikke åpnet i skyen, se datagrunnlaget.
