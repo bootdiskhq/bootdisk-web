@@ -47,3 +47,17 @@ class SupplementalTests(unittest.TestCase):
         old['assets']=[{'kind':'screenshot'}];release.validate_image_coverage({'media':[medium]},[(None,old),(None,new)])
         new['assets']=[]
         with self.assertRaisesRegex(ValueError,'supplemental'):release.validate_image_coverage({'media':[medium]},[(None,old),(None,new)])
+
+    def test_explicit_image_exception_is_narrow_and_cannot_hide_new_losses(self):
+        medium={'id':'x','images_unavailable_reason':'Only supplemental entries in this fixture','supplemental_manifests':['b'],
+                'supplemental_image_requirements':{'b':['icon']},
+                'supplemental_image_exceptions':{'b':{'missing':'No image resource in the preserved source'}}}
+        docs=[(None,{'medium_id':'x','source_manifest':'b','entry':name,'assets':assets})
+              for name,assets in [('missing',[]),('present',[{'kind':'icon'}])]]
+        release.validate_image_coverage({'media':[medium]},docs)
+        docs[1][1]['assets']=[]
+        with self.assertRaisesRegex(ValueError,'Missing supplemental'):release.validate_image_coverage({'media':[medium]},docs)
+        docs[1][1]['assets']=[{'kind':'icon'}]
+        for exceptions in ({'unknown':'reason'}, {'missing':''}, {'present':'reason'}):
+            medium['supplemental_image_exceptions']['b']=exceptions
+            with self.assertRaises(ValueError):release.validate_image_coverage({'media':[medium]},docs)

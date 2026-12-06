@@ -51,7 +51,8 @@ class CatalogMarkupTests(unittest.TestCase):
             with self.subTest(name):
                 html = (ROOT / name).read_text(encoding="utf-8")
                 sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
-                self.assertEqual(sheets[-1], "catalog.css?v=om-prosjektet1", "catalog.css overrides, so it comes last")
+                # The K-CD design trial (cd-uttrykk.css) builds on catalog.css and comes right after it.
+                self.assertEqual(sheets[-2:], ["catalog.css?v=om-prosjektet1", "cd-uttrykk.css?v=cduttrykk1"], "catalog.css overrides the older sheets; cd-uttrykk.css comes last")
                 self.assertNotIn("window-buttons", html, "no fake window buttons")
                 self.assertNotIn("<marquee", html.lower())
                 external = re.findall(r'<(?:script[^>]*\ssrc|link rel="(?:stylesheet|preload|icon)"[^>]*\shref)="((?:https?:)?//[^"]*)"', html)
