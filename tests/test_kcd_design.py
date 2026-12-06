@@ -12,6 +12,8 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +30,18 @@ PUBLIC_PAGES = ("index.html", "archive.html", "collection.html", "updates.html",
 LOCAL_TOOLS = ("curate.html", "overview.html", "automation.html")
 REACH = 5
 
+
+
+class PreviewSafetyTests(unittest.TestCase):
+    def test_rejects_checkout_and_data_descendants_before_writing(self):
+        preview = runpy.run_path(str(ROOT / "scripts/kcd_design_preview.py"))
+        with tempfile.TemporaryDirectory() as temporary:
+            area = Path(temporary) / "input"
+            for target in (ROOT, ROOT / "docs", ROOT / "scripts", area, area / "data", area.parent):
+                with self.subTest(target=target), mock.patch("shutil.rmtree") as remove:
+                    with self.assertRaises(ValueError):
+                        preview["assemble"](area, target, 1)
+                    remove.assert_not_called()
 
 class KcdMarkupTests(unittest.TestCase):
     def test_public_pages_load_kcd_css_last_and_local_tools_never(self):

@@ -1,7 +1,7 @@
 # Beslutningsnotat: Bootdisk med uttrykket fra K-CD-menyene
 
-**Status: Foreslått.** Ikke vedtatt. Stian vurderer uttrykket; Birk gjennomgår leveransen;
-merge og produksjon vurderes separat. Historiske ADR-er og `docs/retro-catalog.md` er ikke endret.
+**Status: Designretningen godkjent av Stian 6. desember 2026.** 2013-uttrykket, dekor og sidemeny beholdes.
+Tekniske rettinger og publiseringskontroll utføres før merge og produksjon. Historiske ADR-er og `docs/retro-catalog.md` er ikke endret.
 
 ## Spørsmål
 
@@ -47,9 +47,9 @@ sidemenyen på kildeposten.
 3. **Et 2001-uttrykk.** De eldste CD-ene hadde programbaserte menyer som ikke er bevart som HTML.
    Det må bygges fra skjermbilder, og er ikke prøvd.
 
-## Det Stian må ta stilling til
+## Vurderingspunkter ved godkjenningen
 
-- Om 2013-uttrykket er riktig periode (arbeidsantakelse, ikke valgt av Stian).
+- Om 2013-uttrykket er riktig periode (godkjent 6. desember 2026).
 - Om nivået av dekor er riktig, eller om noe bør tones ned (lys flekk, skygger, gul lapp).
 - Om sidemenyen på kildeposten skal bli, og om den bør vise CD-ens menyavdelinger når Catalog
   kan gi menneskelige navn på dem.

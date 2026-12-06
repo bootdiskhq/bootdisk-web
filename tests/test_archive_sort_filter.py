@@ -477,6 +477,7 @@ class RealArchiveAcceptance(unittest.TestCase):
         cls.site.mkdir()
         release = load_builder("release_builder", "build-release.py")
         for name in release.STATIC_FILES:
+            (cls.site / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, cls.site / name)
         shutil.copy2(cls.source.parent / "collections.json" if (cls.source.parent / "collections.json").exists() else ROOT / "collections.json", cls.site / "collections.json")
         if (cls.source.parent / "store").is_dir():

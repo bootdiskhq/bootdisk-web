@@ -86,11 +86,22 @@ def validate_image_coverage(index, documents):
         scoped = medium.get("supplemental_image_requirements", {})
         if set(scoped) != set(medium.get("supplemental_manifests", [])):
             raise ValueError("Supplemental image requirements must cover exactly the added manifests")
+        exceptions = medium.get("supplemental_image_exceptions", {})
+        if not isinstance(exceptions, dict) or set(exceptions) - set(scoped):
+            raise ValueError("Invalid supplemental image exception manifests")
         for manifest, kinds in scoped.items():
             if not isinstance(kinds,list) or not kinds or any(k not in ("icon","screenshot") for k in kinds):
                 raise ValueError("Invalid supplemental image requirements")
             selected=[d for d in entries if d.get("source_manifest")==manifest]
-            if not selected or any(not any(a["kind"]==k for a in d["assets"]) for d in selected for k in kinds):
+            exempt = exceptions.get(manifest, {})
+            if (not isinstance(exempt, dict) or set(exempt) - {d["entry"] for d in selected}
+                    or any(not isinstance(reason, str) or not reason.strip() for reason in exempt.values())):
+                raise ValueError("Invalid supplemental image exceptions")
+            if any(all(any(a["kind"] == k for a in d["assets"]) for k in kinds)
+                   for d in selected if d["entry"] in exempt):
+                raise ValueError("Stale supplemental image exception")
+            if not selected or any(not any(a["kind"]==k for a in d["assets"])
+                                   for d in selected if d["entry"] not in exempt for k in kinds):
                 raise ValueError("Missing supplemental source artwork")
         entries=[d for d in entries if d.get("source_manifest") not in scoped]
         assets = [asset for doc in entries for asset in doc["assets"]]

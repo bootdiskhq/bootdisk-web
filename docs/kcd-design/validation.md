@@ -1,6 +1,8 @@
 # Validering: designforsøk med K-CD-uttrykket
 
-**Designforsøk – ikke publiser.** Grenen er ikke godkjent for merge eller opplasting.
+**Historisk forsøksrapport fra Claude.** Stian godkjente designretningen 6. desember 2026.
+Se [publiseringskontrollen](release-check.md) for senere rettinger og endelig testresultat.
+Tall og testet head nedenfor gjelder Claudes opprinnelige leveranse.
 
 | | |
 | --- | --- |

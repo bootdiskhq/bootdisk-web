@@ -51,7 +51,7 @@ def place(source: Path, target: Path, copy: bool) -> None:
 def assemble(area: Path, output: Path, expected_entries: int, copy: bool = False) -> dict:
     area = area.resolve()
     output = output.resolve()
-    if output in (ROOT, area, *ROOT.parents, *area.parents) or area in output.parents:
+    if output in (ROOT, area, *ROOT.parents, *area.parents) or area in output.parents or ROOT in output.parents:
         raise ValueError(f"Refusing output inside the checkout root or the data area: {output}")
     index = validate_frontend_data(area / "data", expected_entries)
     if output.exists():
