@@ -11,3 +11,7 @@ __pycache__/
 # på webhotellet utenfor webroten og skal aldri inn i Git eller i en releasepakke.
 kontakt-config.php
 bootdisk-privat/
+
+# v86-pilotens kjørefiler hentes med scripts/fetch-v86-runtime.py og kontrolleres mot
+# lab/v86/profiles.json. De skal ikke i Git.
+/lab/v86/runtime/
