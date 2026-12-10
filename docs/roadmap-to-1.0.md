@@ -149,3 +149,15 @@ Ferdig når de seks CD-ene er undersøkt eller konkrete hindringer dokumentert, 
 - [ ] Test gjestetilstand, pause, fokus, Escape, vindusendring og tekst-/grafikkmodus i de støttede nettleserne.
 
 Retningen er godkjent; implementeringen er utsatt til etter første pilot, uten fast dato. Den utvider ikke den pågående retteordren i PR #92. Beslutning og akseptanse: [Web ADR-0001](adr/0001-expandable-emulator-view.md).
+
+## Senere — direkte programstart fra kildeposten (avtalt 10. desember 2026)
+
+Målbildet er «Start Winamp» → programmet åpner automatisk i Bootdisks spiller, uten at leseren må navigere i et Windows-skrivebord, starte installasjon eller finne programfilen. Winamp er et eksempel på ønsket opplevelse, ikke en kvalifisert eller lovet kompatibel pilot.
+
+- [ ] Velg ett konkret historisk program og kvalifiser programversjon, gjeste-OS, avhengigheter og vilkår for den planlagte bruken.
+- [ ] Lag et gjenskapbart gjestemiljø som starter programmet automatisk og viser det som hovedgrensesnitt, med skrivebord/oppgavelinje skjult eller erstattet der gjestesystemet tillater det. v86 viser hele gjesteskjermen; løsningen skal ikke bygge på at emulatoren kan hente ut et enkelt Windows-vindu. En slik visning er ikke i seg selv en sikkerhetsgrense.
+- [ ] Bind startprofilen til nøyaktig kildepost, manifest, programartefakt og testet miljø. Vis «Start <programnavn>» bare for kvalifiserte profiler; ikke endre katalogens identifikasjonsstatus som følge av emulatorstøtte.
+- [ ] Behold forstørring, Pause/Fortsett, ren omstart og Avslutt i Bootdisks spiller. Oppstart, programavslutning, feil og eventuelle dialoger skal håndteres forståelig uten å etterlate leseren på et uventet skrivebord.
+- [ ] Test faktisk programfunksjon, tastatur/fokus, ren økt, oppstartstid og nedlastingsstørrelse. Dokumenter støttede nettlesere og begrensninger. Ingen gjestedata lagres mellom besøk i første versjon.
+
+Dette er et senere trinn etter den tekniske v86-piloten og utvider ikke PR #92. Ingen dato er satt. Offentlig tilgjengeliggjøring av OS og program krever separat avklaring; ingen Windows- eller programavbildning publiseres gjennom denne roadmap-beslutningen.
