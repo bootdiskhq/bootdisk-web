@@ -1,0 +1,87 @@
+/* Bootdisk v86-pilot. Bygger på catalog.css og cd-uttrykk.css; gjelder bare lab-sidene. */
+
+.v86-trial-banner,
+.v86-sample-banner {
+  margin: 10px 0 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--warn, #7a3d00);
+  border-left-width: 4px;
+  background: #fff7e8;
+  color: var(--warn, #7a3d00);
+  font: .8125rem/1.5 var(--ui);
+}
+.v86-sample-banner { border-style: dashed; border-left-style: solid; }
+
+.v86-label {
+  display: inline-block;
+  margin: 0 0 .4em;
+  padding: 2px 8px;
+  border: 1px solid var(--warn, #7a3d00);
+  background: #fff7e8;
+  color: var(--warn, #7a3d00);
+  font: 700 .8125rem/1.5 var(--ui);
+}
+
+.v86-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: .4em 0; font: .875rem/1.5 var(--text); }
+.v86-facts div { display: contents; }
+.v86-facts dt { color: var(--muted); }
+.v86-facts dd { margin: 0; overflow-wrap: anywhere; }
+.v86-note { margin: .4em 0; color: var(--muted); font: .8125rem/1.5 var(--ui); }
+
+.v86-player { margin: 12px 0; }
+.v86-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.v86-controls button { min-height: 32px; }
+#v86-start { font-weight: 700; }
+.v86-status { margin: 4px 0; font: 700 .875rem/1.5 var(--ui); }
+.v86-detail { margin: 2px 0 8px; color: var(--muted); font: .8125rem/1.5 var(--ui); overflow-wrap: anywhere; }
+.v86-player[data-state="feil"] .v86-status,
+.v86-player[data-state="feil"] .v86-detail { color: var(--warn, #7a3d00); }
+
+/* Skjermen: v86 tegner 80x25-tekst i en div; vi skalerer ned på smale skjermer
+ * i stedet for å la hele siden rulle sidelengs. */
+.v86-screen {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 6px 0;
+  border: 2px inset #8a96a1;
+  background: #000;
+  outline-offset: 3px;
+}
+.v86-screen:focus { outline: 3px solid var(--focus, #ffcc33); }
+.v86-screen-inner { display: inline-block; transform-origin: 0 0; }
+.v86-text {
+  white-space: pre;
+  font: 14px/16px var(--mono);
+  color: #aaa;
+  background: #000;
+}
+.v86-canvas { display: none; }
+
+.v86-keyhint { margin: 4px 0; font: .8125rem/1.5 var(--ui); color: var(--muted); }
+.v86-key-on { display: none; color: var(--ink); font-weight: 700; }
+body.v86-keyboard-active .v86-key-on { display: inline; }
+body.v86-keyboard-active .v86-key-off { display: none; }
+.v86-mobile { margin: 4px 0; font: .8125rem/1.5 var(--ui); color: var(--muted); }
+.v86-measure { margin: 4px 0; font: .75rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.v86-backlinks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; font: .875rem/1.5 var(--ui); }
+
+.v86-launch { margin: 12px 0 4px; }
+.v86-launch-button {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 2px outset #f2efe6;
+  background: #e2ded2;
+  color: var(--ink);
+  font: 700 .875rem/1.4 var(--ui);
+  text-decoration: none;
+}
+.v86-launch-button:active { border-style: inset; }
+.v86-launch-note { margin: 6px 0 0; color: var(--muted); font: .8125rem/1.5 var(--ui); }
+
+@media (max-width: 600px) {
+  .v86-facts { grid-template-columns: 1fr; }
+  .v86-facts dt { margin-top: 4px; }
+  .v86-controls button { flex: 1 1 calc(50% - 6px); min-height: 44px; }
+}

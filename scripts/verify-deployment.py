@@ -18,7 +18,8 @@ from public_updates import FEED_NAME, UpdatesError, fingerprint, validate_regist
 PRODUCTION = "https://bootdisk.no/"
 ROOT_CANONICAL = '<link id="canonical-url" rel="canonical" href="https://bootdisk.no/">'
 # Local curation, the automatic first-pass queue, their prototype data layers and test fixtures
-# must never be public. Neither may the visit counter's backend source, schema or database tool.
+# must never be public. Neither may the visit counter's backend source, schema or database tool,
+# nor the v86 pilot.
 NOT_PUBLIC = ("curate.html", "curate.js", "curate-adapter.js", "curate-live-adapter.js", "overview.html",
               "overview-sample.js", "overview-adapter.js", "overview.js", "curator-labels.js", "curator-navigation.js",
               "tests/fixtures/curator-fixtures-v1.json", "scripts/build-release.py",
@@ -26,7 +27,9 @@ NOT_PUBLIC = ("curate.html", "curate.js", "curate-adapter.js", "curate-live-adap
               "automation-sample.js", "tests/fixtures/automation-queue-v1.json", "docs/automation-queue-v1.md",
               "counter/besok.php", "counter/schema.sql", "scripts/visit-counter-db.py",
               "scripts/public_updates.py", "tests/synthetic_updates.py",
-              "docs/examples/kontakt-config.example.php", "docs/kontaktskjema.md", "scripts/check-private-config.py")
+              "docs/examples/kontakt-config.example.php", "docs/kontaktskjema.md", "scripts/check-private-config.py",
+              # v86-piloten (docs/v86-poc/) bygges bare i et eget pilotbygg og er ikke godkjent for publisering.
+              "lab/v86.html", "lab/provepost.html", "lab/v86/profiles.json", "lab/v86/runtime/v86.wasm")
 UPDATES_CANONICAL = '<link rel="canonical" href="https://bootdisk.no/updates.html">'
 ABOUT_CANONICAL = '<link rel="canonical" href="https://bootdisk.no/om-prosjektet.html">'
 

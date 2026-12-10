@@ -1,0 +1,84 @@
+{
+  "schema": "bootdisk-v86-profiles-1",
+  "note": "Eid av v86-piloten (docs/v86-poc/profilkontrakt.md). Ikke en del av Catalog-kontrakten. Endrer ingen identifikasjonsstatus.",
+  "emulator": {
+    "name": "v86",
+    "upstream_commit": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+    "npm_package": "v86@0.5.494",
+    "npm_tarball_sha256": "dca62ce13eed80cb3733251103c3770d3ef6e778bdff73cde429b885efef95d4",
+    "npm_integrity": "sha512-ADC7I/RMC7u/FSgYv8d68I3DkL2+drxalZsjMXKqJ/XIbM62KvHvk4mFAjavloQSH0svkFY72EUzg5RM34BQug==",
+    "license": "BSD-2-Clause (+ MIT for deler av floppy.js, BSD-3 SoftFloat, BSD zstd)"
+  },
+  "runtime": {
+    "libv86": {
+      "path": "v86/runtime/libv86.js",
+      "sha256": "512855811e6888bc85dbd3d7a3b0b54f28232d9eb0ec7252bd9f01cc60691d04",
+      "size": 360207,
+      "source": "npm:v86@0.5.494/package/build/libv86.js",
+      "license": "BSD-2-Clause, MIT (floppy.js-deler fra QEMU)"
+    },
+    "wasm": {
+      "path": "v86/runtime/v86.wasm",
+      "sha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+      "size": 1994187,
+      "source": "npm:v86@0.5.494/package/build/v86.wasm",
+      "license": "BSD-2-Clause, BSD-3-Clause (SoftFloat 3e), BSD (zstd 1.4.5)"
+    },
+    "bios": {
+      "path": "v86/runtime/seabios.bin",
+      "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
+      "size": 131072,
+      "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/seabios.bin",
+      "license": "LGPL-3.0 (SeaBIOS rel-1.16.2, v86s bios/seabios.config)"
+    },
+    "vga_bios": {
+      "path": "v86/runtime/vgabios.bin",
+      "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880",
+      "size": 36352,
+      "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/vgabios.bin",
+      "license": "LGPL-3.0 (SeaVGABIOS fra SeaBIOS rel-1.16.2)"
+    }
+  },
+  "profiles": [
+    {
+      "id": "bootdisk-bootdemo-1",
+      "type": "teknisk_demo",
+      "title": "Bootdisk bootdemo",
+      "label": "Teknisk demonstrasjon – ikke et program fra K-CD",
+      "summary": "En liten egenutviklet x86-maskin som starter fra en 32 KiB disk, viser tekst og svarer på tastetrykk.",
+      "binding": {
+        "kind": "provepost",
+        "sample_page": "provepost.html",
+        "sample_id": "PRØVEDATA-V86-1",
+        "entry_id": null,
+        "manifest": null,
+        "artifact": null
+      },
+      "emulator_commit": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+      "resources": {
+        "hda": {
+          "path": "v86/demo/bootdemo.img",
+          "sha256": "3a9724692ac4478cecf63c85ec3dbf605882374503125e74746f7ecfb5f70b35",
+          "size": 32768,
+          "source": "lab/v86/demo/bootdemo.asm (nasm -f bin)",
+          "license": "Egenutviklet for Bootdisk"
+        }
+      },
+      "machine": {
+        "memory_mib": 32,
+        "vga_memory_mib": 2,
+        "boot": "hda",
+        "acpi": false,
+        "network": "ingen",
+        "mouse": false,
+        "sound": false,
+        "persist": false
+      },
+      "ready_text": "Teknisk demonstrasjon - ikke et program fra K-CD",
+      "start_timeout_seconds": 30,
+      "keyboard": "påkrevd",
+      "rights": "Egenutviklet kode og disk for Bootdisk-piloten. Kjøremotoren og BIOS har egne lisenser (lisenser/LISENSER.md).",
+      "test_status": "Chromium: se docs/v86-poc/validation.md"
+    }
+  ]
+}
