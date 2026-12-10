@@ -151,3 +151,9 @@ Start Catalogs lokale tjeneste med dette repoet som `--web-root`, og åpne
 [oppsettet](https://github.com/bootdiskhq/bootdisk-catalog/blob/main/docs/local-curator-service.md).
 Denne modusen lagrer i arbeidsområdet på disk og faller aldri tilbake til prøvedata
 ved feil. Den publiserer ikke til bootdisk.no.
+
+## v86-pilot (forsøk, ikke publisert)
+
+`lab/` inneholder et avgrenset forsøk med x86-emulering i nettleseren: en egen bootdemo, en spiller i
+Bootdisk-designet og en PRØVEDATA-kildepost. Den ordinære releasen tar det aldri med; et eget pilotbygg
+lages med `scripts/build-v86-pilot.py`. Se [docs/v86-poc/README.md](docs/v86-poc/README.md).

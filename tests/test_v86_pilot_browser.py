@@ -300,8 +300,8 @@ class V86PilotBrowserTests(unittest.TestCase):
                                  "/lab/v86-player.js", "/lab/v86/profiles.json", "/styles.css", "/accessibility.css",
                                  "/publication.css", "/catalog.css", "/cd-uttrykk.css", "/favicon.ico"}
         self.assertLessEqual(paths, allowed, paths - allowed)
-        # Upstream lager alltid et ne2k-kort i maskinen, men uten adapter kommer ingen pakker ut.
-        self.assertFalse(page.evaluate("!!(window.V86 && document.querySelector('.v86-text') && window.__v86net)"))
+        # Upstream lager alltid et ne2k-kort i maskinen, men uten nettverksadapter (ingen relay_url i
+        # spilleren) kommer ingen pakker ut: kontrollert over som null WebSocket og null eksterne kall.
         # Navigasjon bort stopper alt.
         page.click("#v86-back")
         page.wait_for_url("**/lab/provepost.html")
