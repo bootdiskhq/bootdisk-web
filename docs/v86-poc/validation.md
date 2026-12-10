@@ -3,12 +3,26 @@
 Utført av Claude i et skymiljø (Ubuntu 24.04.5, x86_64) på grenen `feat/v86-poc`.
 Ingen opplasting, ingen merge. Birk gjennomgår; Stian ser piloten før en eventuell merge.
 
+## Retting etter Birks gjennomgang av `ee63ef1` (10. desember)
+
+Birk fant to P2-feil. Begge er rettet i `101eae2`, med regresjonstester som feiler på `ee63ef1`:
+
+| Funn | Retting | Nye tester | På `ee63ef1` | På `101eae2` |
+|---|---|---|---|---|
+| Avslutt under omstart kunne starte en foreldet boot (`restart` sjekket ikke generasjonen etter teardown) | `Session` kontrollerer generasjonen etter hver asynkron grense, før hver tilstandsendring og før `create`; `quit` slipper filene før nedrivingen; en sen nedriving tømmer ikke skjermen til en nyere økt | 3 i Node (`LateTeardownTests`: restart→quit, restart→quit→ny start, dobbel omstart), 2 i Chromium (`test_04b`, `test_04c`) med deterministisk holdt `destroy` | 5 feiler | 5 bestått |
+| Utdata gjennom alias kunne skrive inn i snapshotet (`site.resolve()` mot `output.absolute()`) | Både SITE og output løses kanonisk (`resolve()`: lenker, `..`, macOS `/var`→`/private/var`) før overlappskontrollen; ingenting opprettes før den | Nestet output, symlink-alias, symlink-forelder, `..`, alias/`..` til selve snapshotet (6 deltester), snapshot gitt via alias, legitim separat output bygget to ganger, uvedkommende mappe ikke erstattet | 5 tester feiler (7 deltester) | alle bestått |
+
+To av feilene på `ee63ef1` er følgefeil: det gamle bygget skrev pilotfiler inn i prøvesnapshotet via aliaset, og
+de senere testene som krever et urørt snapshot feilet derfor. Kjøringen av de nye testfilene mot den gamle koden
+ga 43 kjørt, 12 feilet (`tests.test_v86_pilot` + `tests.test_v86_pilot_browser`). macOS-tilfellet `/var` er
+dekket som symlink-forelder; det er ikke kjørt på en Mac.
+
 ## Eksakt testet kode
 
 | | |
 |---|---|
-| Kodecommit (hele testpakken) | `66bcf59` |
-| Endelig head | Se PR #92. Commiten etter `66bcf59` endrer bare dokumentasjon og fjerner én tom testlinje; pilotens 34 tester er kjørt på nytt på endelig head. |
+| Kodecommit (hele testpakken) | `101eae2` (første levering: `66bcf59`) |
+| Endelig head | Se PR #92. Commiten etter `101eae2` endrer bare denne filen. |
 | Emulator | v86 upstream `3d290f2fcdde31e41a70374fc87fc6ba19bc6849`, npm `v86@0.5.494` |
 | WASM | `v86.wasm` 1 994 187 byte, SHA-256 `89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a` |
 | BIOS / VGA-BIOS | SeaBIOS `rel-1.16.2` fra v86 `bios/` på `3d290f2` |
@@ -28,9 +42,10 @@ Ingen opplasting, ingen merge. Birk gjennomgår; Stian ser piloten før en event
 
 | Kjøring | Kjørt | Bestått | Feilet | Hoppet |
 |---|---:|---:|---:|---:|
-| Hele pakken på `66bcf59` (`python -m unittest discover -s tests -v`) | 497 | 492 | 0 | 5 |
-| `tests.test_v86_pilot` (uten nettleser) | 21 | 21 | 0 | 0 |
-| `tests.test_v86_pilot_browser` (Chromium, ekte emulering) | 13 | 13 | 0 | 0 |
+| Hele pakken på `101eae2` (`python -m unittest discover -s tests -v`) | 506 | 501 | 0 | 5 |
+| herav `tests.test_v86_pilot` (uten nettleser) | 28 | 28 | 0 | 0 |
+| herav `tests.test_v86_pilot_browser` (Chromium, ekte emulering) | 15 | 15 | 0 | 0 |
+| Til sammenligning: hele pakken på `66bcf59` (første levering) | 497 | 492 | 0 | 5 |
 
 De fem hoppene er eldre tester som ikke gjelder piloten og ikke regnes som bestått: tre `RealArchiveAcceptance`
 (krever `BOOTDISK_ARCHIVE_DATA`), én som krever hentet `origin/main`, og én som krever en Catalog-checkout.
