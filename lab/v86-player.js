@@ -228,7 +228,8 @@
   async function destroy(emulator) {
     try { emulator.keyboard_set_enabled(false); } catch (e) { /* allerede borte */ }
     try { await emulator.destroy(); } catch (e) { /* allerede borte */ }
-    el.inner.textContent = "";
+    // En sen nedriving av en gammel maskin skal ikke tømme skjermen til en nyere økt.
+    if (!session.machine && session.state !== "starter") el.inner.textContent = "";
     document.documentElement.dataset.v86Instances = String(session.live);
   }
 

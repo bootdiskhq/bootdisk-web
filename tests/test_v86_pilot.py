@@ -197,6 +197,86 @@ const s = new Core.Session({
 """)
 
 
+@unittest.skipUnless(NODE, "Node is required for the pilot logic")
+class LateTeardownTests(unittest.TestCase):
+    """Birks P2 (ee63ef1): Avslutt mens en omstart venter på teardown. Destroy holdes igjen
+    deterministisk med et løfte; gamle operasjoner må ikke starte, overskrive eller rydde en ny økt."""
+
+    HARNESS = r"""
+let created = 0, destroyed = 0;
+const gates = [];
+const states = [];
+const s = new Core.Session({
+  load: async () => ({fresh: true}),
+  create: async assets => { if (!assets) throw new Error('assets mangler'); created++; return {n: created}; },
+  ready: async () => {},
+  destroy: m => new Promise(release => gates.push(() => { destroyed++; release(); })),
+  stop() {}, run() {}, abort() {},
+  onState: st => states.push(st),
+});
+const tick = () => new Promise(r => setTimeout(r, 0));
+const fail = e => { console.error(e); process.exit(1); };
+let done = false;   // en hengende operasjon skal ikke kunne se ut som bestått
+process.on('exit', () => { if (!done) { console.error('test did not finish'); process.exitCode = 1; } });
+"""
+
+    def test_quit_during_restart_teardown_stays_quit(self):
+        run_node(self.HARNESS + r"""
+(async () => {
+  assert.equal(await s.start(), true); assert.equal(created, 1);
+  const restart = s.restart();          // venter på destroy av maskin 1
+  await tick();
+  const quit = s.quit();
+  await quit;                            // ingen maskin igjen å rive ned
+  assert.equal(s.state, 'avsluttet');
+  gates.shift()();                       // den sene destroy-en kommer etter Avslutt
+  assert.equal(await restart, false);
+  await tick();
+  assert.equal(s.state, 'avsluttet');
+  assert.equal(created, 1, 'no stale boot after quit');
+  assert.equal(s.live, 0); assert.equal(s.machine, null);
+  assert.equal(states.at(-1), 'avsluttet');
+  done = true;
+})().catch(fail);
+""")
+
+    def test_restart_quit_then_new_start_is_not_disturbed_by_the_old_teardown(self):
+        run_node(self.HARNESS + r"""
+(async () => {
+  assert.equal(await s.start(), true);
+  const restart = s.restart();
+  await tick();
+  await s.quit();
+  assert.equal(await s.start(), true, 'a new session can start while the old teardown is pending');
+  assert.equal(created, 2); assert.equal(s.state, 'kjører');
+  const current = s.machine;
+  gates.shift()();                       // gammel teardown slipper nå
+  assert.equal(await restart, false);
+  await tick();
+  assert.equal(s.state, 'kjører', 'the old restart does not overwrite the new state');
+  assert.equal(s.machine, current, 'the old restart does not tear down the new machine');
+  assert.equal(s.live, 1); assert.equal(created, 2); assert.equal(destroyed, 1);
+  done = true;
+})().catch(fail);
+""")
+
+    def test_double_restart_keeps_only_the_newest(self):
+        run_node(self.HARNESS + r"""
+(async () => {
+  assert.equal(await s.start(), true);
+  const first = s.restart();
+  await tick();
+  s.state = 'kjører';                    // brukeren rekker et nytt klikk (tilstand tvunget for testen)
+  const second = s.restart();
+  gates.shift()();
+  assert.equal(await first, false);
+  assert.equal(await second, true);
+  assert.equal(s.state, 'kjører'); assert.equal(s.live, 1); assert.equal(created, 2);
+  done = true;
+})().catch(fail);
+""")
+
+
 class DemoImageTests(unittest.TestCase):
     def test_committed_image_matches_the_profile(self):
         pin = PROFILES["profiles"][0]["resources"]["hda"]
@@ -275,6 +355,7 @@ class PilotBuildTests(unittest.TestCase):
         cls.site = Path(cls.tmp.name) / "site"
         synthetic_catalog.build(cls.site, entries=200, media=5)
         cls.site_index = (cls.site / "index.html").read_bytes()
+        cls.site_files = sorted(p.relative_to(cls.site).as_posix() for p in cls.site.rglob("*"))
 
     @classmethod
     def tearDownClass(cls):
@@ -317,6 +398,59 @@ class PilotBuildTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("SHA-256", result.stderr)
             self.assertFalse(output.exists())
+
+    def assert_site_untouched(self):
+        self.assertEqual(sorted(p.relative_to(self.site).as_posix() for p in self.site.rglob("*")), self.site_files)
+        self.assertEqual((self.site / "index.html").read_bytes(), self.site_index)
+
+    def test_output_through_an_alias_or_dotdot_into_the_site_is_refused(self):
+        """Birks P2 (ee63ef1): samme område skrevet på en annen måte må også avvises."""
+        alias = Path(self.tmp.name) / "alias"
+        if not alias.exists():
+            alias.symlink_to(self.site, target_is_directory=True)
+        parent_link = Path(self.tmp.name) / "parent-link"
+        if not parent_link.exists():
+            parent_link.symlink_to(self.site.parent, target_is_directory=True)
+        cases = {
+            "nested": self.site / "pilot",
+            "symlink alias": alias / "pilot",
+            "symlink parent": parent_link / "site" / "pilot",
+            "dotdot": Path(self.tmp.name) / "elsewhere" / ".." / "site" / "pilot",
+            "alias to the site itself": alias,
+            "dotdot to the site itself": self.site / "data" / "..",
+        }
+        for name, output in cases.items():
+            with self.subTest(name):
+                result, _ = self.build(output=output)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("separate", result.stderr)
+                self.assert_site_untouched()
+        self.assertEqual(sorted(p.name for p in Path(self.tmp.name).iterdir() if p.name.startswith("bootdisk-v86-pilot-")), [],
+                         "no staging directory is created before the refusal")
+
+    def test_site_given_through_an_alias_is_still_protected(self):
+        alias = Path(self.tmp.name) / "site-alias"
+        if not alias.exists():
+            alias.symlink_to(self.site, target_is_directory=True)
+        result = run_script(ROOT / "scripts" / "build-v86-pilot.py", alias, "--output", self.site / "pilot")
+        self.assertEqual(result.returncode, 1)
+        self.assert_site_untouched()
+
+    def test_separate_output_builds_and_rebuilds(self):
+        output = Path(self.tmp.name) / "separat" / ".." / "separat-pilot"
+        for _ in range(2):
+            result, _ = self.build(output=output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((Path(self.tmp.name) / "separat-pilot" / "v86-pilot-manifest.json").is_file())
+        self.assert_site_untouched()
+
+    def test_unrelated_output_directory_is_not_replaced(self):
+        other = Path(self.tmp.name) / "uvedkommende"
+        other.mkdir(exist_ok=True)
+        (other / "viktig.txt").write_text("behold", encoding="utf-8")
+        result, _ = self.build(output=other)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((other / "viktig.txt").read_text(encoding="utf-8"), "behold")
 
     def test_build_refuses_to_write_into_the_site_or_the_source_tree(self):
         for output in (self.site / "pilot", ROOT / "docs" / "pilot", ROOT / "lab"):

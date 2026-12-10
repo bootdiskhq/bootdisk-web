@@ -279,6 +279,50 @@ class V86PilotBrowserTests(unittest.TestCase):
         self.assertEqual(page.evaluate("document.documentElement.dataset.v86Instances"), "0")
         self.assertEqual(page.workers, [])
 
+    GATE_DESTROY = """(() => {
+      // Deterministisk forsinkelse: hver destroy venter til testen slipper den.
+      const original = window.V86.prototype.destroy;
+      window.__releaseDestroy = null;
+      const gate = new Promise(release => { window.__releaseDestroy = release; });
+      window.V86.prototype.destroy = async function () { await gate; return original.call(this); };
+    })()"""
+
+    def test_04b_quit_during_a_slow_restart_stays_quit(self):
+        """Birks P2 (ee63ef1): Avslutt mens omstarten venter på teardown skal ikke gi en foreldet boot."""
+        page = self.open_player(self.page())
+        self.start(page)
+        page.evaluate(self.GATE_DESTROY)
+        page.click("#v86-restart")
+        page.click("#v86-quit")
+        self.assertEqual(self.wait_state(page, "avsluttet"), "avsluttet")
+        page.evaluate("window.__releaseDestroy()")
+        page.wait_for_timeout(1500)
+        self.assertEqual(self.state(page), "avsluttet")
+        self.assertEqual(page.evaluate("window.__bootdiskV86Started"), 1, "no stale boot after quit")
+        self.assertEqual(page.evaluate("document.documentElement.dataset.v86Instances"), "0")
+        self.assertTrue(page.is_visible("#v86-start"), "Start is offered again")
+        self.assertEqual(page.workers, [])
+        self.assertEqual(page.errors, [])
+
+    def test_04c_restart_quit_and_new_start_survive_the_old_teardown(self):
+        page = self.open_player(self.page())
+        self.start(page)
+        page.evaluate(self.GATE_DESTROY)
+        page.click("#v86-restart")
+        page.click("#v86-quit")
+        self.wait_state(page, "avsluttet")
+        self.start(page)  # ny økt mens den gamle nedrivingen fortsatt henger
+        page.keyboard.type("ny")
+        page.evaluate("window.__releaseDestroy()")
+        page.wait_for_timeout(1500)
+        self.assertEqual(self.state(page), "kjører", "the old restart does not overwrite the new session")
+        self.assertEqual(page.evaluate("window.__bootdiskV86Started"), 2)
+        self.assertEqual(page.evaluate("document.documentElement.dataset.v86Instances"), "1")
+        self.assertIn(READY, self.screen(page), "the old teardown does not clear the new screen")
+        self.assertIn("ny", self.screen(page))
+        self.assertEqual(len(page.workers), 1)
+        self.assertEqual(page.errors, [])
+
     # ---- 3. Nettverk: bare egne filer, ingen relé, ingen bakgrunnsemulering ------------------
 
     def test_05_only_own_static_files_no_relay_and_nothing_after_navigation(self):

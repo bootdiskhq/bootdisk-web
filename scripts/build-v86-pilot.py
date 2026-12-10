@@ -28,7 +28,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]  # resolve(): kanonisk, som site og output
 LAB = ROOT / "lab"
 PROFILES = LAB / "v86" / "profiles.json"
 MANIFEST_NAME = "v86-pilot-manifest.json"
@@ -75,7 +75,7 @@ def check_paths(site: Path, output: Path) -> None:
     if (site / "lab").exists():
         raise ValueError(f"SITE already has lab/; refusing to mix pilot files: {site}")
     if output == site or inside(output, site) or inside(site, output):
-        raise ValueError("Output and SITE must be separate directories; SITE is never written")
+        raise ValueError("Output and SITE must be separate directories (after resolving links and ..); SITE is never written")
     if inside(output, ROOT) and not (inside(output, ROOT / "dist") or inside(output, ROOT / "build")):
         raise ValueError(f"Output inside the repository must be under dist/ or build/: {output}")
     if output.exists() and not (output / MANIFEST_NAME).is_file():
@@ -91,8 +91,10 @@ def inject_entry_link(html: str) -> str:
 
 
 def build(site: Path, output: Path, runtime: Path, link_site: bool = False) -> dict:
+    # Kanonisk oppløsning av begge stier (symbolske lenker, «..», macOS /var -> /private/var) før
+    # sammenligning, slik at et alias for snapshotet ikke slipper gjennom. Ingenting opprettes før dette.
     site = site.expanduser().resolve()
-    output = output.expanduser().absolute()
+    output = output.expanduser().resolve()
     check_paths(site, output)
     pins = json.loads(PROFILES.read_text(encoding="utf-8"))
     runtime_files = {key: verified(runtime / Path(pin["path"]).name, pin, key) for key, pin in pins["runtime"].items()}

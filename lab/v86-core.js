@@ -162,27 +162,36 @@
     try {
       if (!this.assets) {
         const assets = await this.deps.load(gen);
-        if (gen !== this.generation) return false;
+        if (!this.current(gen)) return false;
         this.assets = assets;
       }
       await this.boot(gen);
-      return gen === this.generation;
+      return this.current(gen);
     } catch (err) {
-      if (gen !== this.generation) return false;
+      if (!this.current(gen)) return false;
       await this.teardown();
+      if (!this.current(gen)) return false;
       this.set("feil", err);
       return false;
     }
   };
 
+  /** Hver asynkron grense kan ha sluppet til en Avslutt, en ny start eller en ny omstart.
+   * Generasjonen kontrolleres derfor før hver tilstandsendring og før en maskin lages;
+   * en foreldet operasjon gjør ingenting mer og rører aldri en nyere økt. */
+  Session.prototype.current = function (gen) {
+    return gen === this.generation;
+  };
+
   Session.prototype.boot = async function (gen) {
+    if (!this.current(gen)) return;
     this.set("starter");
     const machine = await this.deps.create(this.assets, gen);
-    if (gen !== this.generation) { await this.deps.destroy(machine); return; }
+    if (!this.current(gen)) { await this.deps.destroy(machine); return; }
     this.machine = machine;
     this.live++;
     await this.deps.ready(machine, gen);
-    if (gen !== this.generation) return;
+    if (!this.current(gen)) return;
     this.set("kjører");
   };
 
@@ -206,22 +215,25 @@
     const gen = ++this.generation;
     this.set("starter");
     await this.teardown();
+    if (!this.current(gen)) return false; // Avslutt eller ny start mens den gamle maskinen ble revet ned
     try {
       await this.boot(gen);
-      return gen === this.generation;
+      return this.current(gen);
     } catch (err) {
-      if (gen !== this.generation) return false;
+      if (!this.current(gen)) return false;
       await this.teardown();
+      if (!this.current(gen)) return false;
       this.set("feil", err);
       return false;
     }
   };
 
   Session.prototype.quit = async function () {
-    this.generation++;
+    const gen = ++this.generation;
     if (this.deps.abort) this.deps.abort();
-    await this.teardown();
     this.assets = null; // slipp emulator, BIOS og disk fra minnet
+    await this.teardown();
+    if (!this.current(gen)) return; // en ny start kom mens nedrivingen pågikk
     this.set("avsluttet");
   };
 
