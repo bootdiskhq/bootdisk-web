@@ -142,3 +142,10 @@ Prioriter dette før videre innholdsutvidelse. Dagens «Les originaltekst fra CD
 - Bevar menyomtalen ordrett, eksisterende kildekoblinger, kuratering og URL-er. Identisk tekst skal fortsatt ikke gjentas unødvendig; uleselig tekst skal fortsatt ha originalnedlasting når filen er tilgjengelig.
 
 Ferdig når de seks CD-ene er undersøkt eller konkrete hindringer dokumentert, sikre RTF-koblinger er tatt gjennom Ingest → Catalog → Publish → Web, og visningen er kontrollert for alle tilfellene over. Bruk vanlig PR/test/merge-modell og lag ny pakke først når dette er gjennomført. Dette er planlagt arbeid, ikke en del av rc9.
+
+## Senere — forstørrbar emulatorvisning (avtalt 10. desember 2026)
+
+- [ ] Legg til «Forstørr» / «Vanlig størrelse» i v86-spilleren slik at gjestebildet blir praktisk lesbart. Behold proporsjoner, samme kjørende maskin og tilgjengelige kontrollknapper. Fullskjerm kan være et ekstra valg, med vanlig forstørring som fallback.
+- [ ] Test gjestetilstand, pause, fokus, Escape, vindusendring og tekst-/grafikkmodus i de støttede nettleserne.
+
+Retningen er godkjent; implementeringen er utsatt til etter første pilot, uten fast dato. Den utvider ikke den pågående retteordren i PR #92. Beslutning og akseptanse: [Web ADR-0001](adr/0001-expandable-emulator-view.md).
