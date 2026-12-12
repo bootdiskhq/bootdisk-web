@@ -26,7 +26,9 @@ NOT_PUBLIC = ("curate.html", "curate.js", "curate-adapter.js", "curate-live-adap
               "automation-sample.js", "tests/fixtures/automation-queue-v1.json", "docs/automation-queue-v1.md",
               "counter/besok.php", "counter/schema.sql", "scripts/visit-counter-db.py",
               "scripts/public_updates.py", "tests/synthetic_updates.py",
-              "docs/examples/kontakt-config.example.php", "docs/kontaktskjema.md", "scripts/check-private-config.py")
+              "docs/examples/kontakt-config.example.php", "docs/kontaktskjema.md", "scripts/check-private-config.py",
+              "lab/boxedwine-core.js", "lab/boxedwine-spiller.js", "lab/boxedwine/profiles.json", "lab/boxedwine/kjorer.html",
+              "scripts/build-boxedwine-pilot.py", "docs/boxedwine-winamp/README.md")
 UPDATES_CANONICAL = '<link rel="canonical" href="https://bootdisk.no/updates.html">'
 ABOUT_CANONICAL = '<link rel="canonical" href="https://bootdisk.no/om-prosjektet.html">'
 
