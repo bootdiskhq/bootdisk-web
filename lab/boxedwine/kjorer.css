@@ -1,0 +1,4 @@
+/* Gjestens skjerm fyller rammen. Det øverste lerretet viser bildet; det under tar imot mus og taster. */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #3a6ea5; }
+canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; outline: 0; }
+#boxedwine-webgl-canvas-0 { z-index: 1; pointer-events: none; image-rendering: pixelated; }

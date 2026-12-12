@@ -144,6 +144,11 @@ python3 -m http.server 8803 --bind 127.0.0.1
 eksplisitt valgte prøvedata. [Bruksforklaring, kontrollmatrise og Catalog-avhengigheter](docs/automation-queue-prototype.md).
 Kontrakten er [automation-queue-v1](docs/automation-queue-v1.md).
 
+## Forsøk: Winamp i nettleseren
+
+Et lokalt pilotbygg kjører Winamp fra K-CD 16/2001 på kildeposten med Boxedwine. Det er ikke med i
+releasen og kan ikke publiseres. [Bygg, resultater og begrensninger](docs/boxedwine-winamp/README.md).
+
 ## Ekte lokal kuratering
 
 Start Catalogs lokale tjeneste med dette repoet som `--web-root`, og åpne

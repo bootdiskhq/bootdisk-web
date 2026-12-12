@@ -1,0 +1,170 @@
+{
+  "schema": "bootdisk-boxedwine-profiles-1",
+  "engine": {
+    "name": "Boxedwine",
+    "version": "26R2 (master)",
+    "repository": "https://github.com/danoon2/Boxedwine.git",
+    "commit": "067162a7582b4ceddbf4795463b4d0dcfb250598",
+    "license": "GPL-2.0-or-later",
+    "emscripten": "5.0.7",
+    "emsdk_repository": "https://github.com/emscripten-core/emsdk.git",
+    "emsdk_commit": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
+    "make_target": "release",
+    "source_date_epoch": 1796950409,
+    "files": {
+      "js": {
+        "path": "lab/boxedwine/kjorefiler/boxedwine-26r2-067162a.js",
+        "built_as": "boxedwine.js",
+        "size": 305828,
+        "sha256": "107a388af6004f9791607f40facb2c9dbd03fe5d3c5af91711d4369b934f6b70"
+      },
+      "wasm": {
+        "path": "lab/boxedwine/kjorefiler/boxedwine-26r2-067162a.wasm",
+        "built_as": "boxedwine.wasm",
+        "size": 3113905,
+        "sha256": "4f6c40fee4587970a39e66c8741f3c429f984c716c79e763afcefc913ceed8f4"
+      }
+    }
+  },
+  "wine": {
+    "version": "Wine 11.0, Boxedwine-filsystem v59 (web)",
+    "url": "https://boxedwine.org/v2/59/TinyCore15Wine11.0-web.zip",
+    "path": "lab/boxedwine/kjorefiler/TinyCore15Wine11.0-web-v59.zip",
+    "license": "LGPL-2.1-or-later (Wine) og flere, se docs/boxedwine-winamp/lisenser.md",
+    "size": 96712100,
+    "sha256": "eebff2c16a56800d8f7377055fb36860ca0ee5bfb942023c122c9fe66aeea7c1"
+  },
+  "profiles": [
+    {
+      "id": "winamp-277-kcd-16-2001",
+      "label": "Winamp",
+      "status": "forsok",
+      "summary": "Winamp 2.77 fra CD-en, med en kort testlyd laget av Bootdisk.",
+      "binding": {
+        "entry": "kcd-16-2001--K38",
+        "medium": "kcd-16-2001",
+        "source_manifest": "sha256:2469ed45e79164ee5a98f3130e9eff126f207fb5b250e7375544ff6ad1a976fd",
+        "installer": {
+          "path": "WinAmp/winamp277_full.exe",
+          "size": 1741654,
+          "sha256": "ec7735d8e23375d95d1166f43e2cc542ec75590ef792ce780372b73eaa8006a7"
+        },
+        "program": {
+          "path": "winamp.exe",
+          "file_version": "2.7.7.0",
+          "size": 640000,
+          "sha256": "e31ec8fcf4d930083a3a66bbf98591d5ea8b52ddcae362202182461149ec834c"
+        }
+      },
+      "rights": {
+        "local_test": "Godtatt av Stian 2026-12-11, bare lokal test",
+        "public_distribution": "sperret: krever skriftlig tillatelse fra Nullsoft/rettighetshaver"
+      },
+      "run": {
+        "exe": "C:\\Program Files\\Winamp\\winamp.exe",
+        "args": [],
+        "width": 512,
+        "height": 400,
+        "activate": [
+          190,
+          33
+        ],
+        "network": "ingen",
+        "persist": false,
+        "stall_timeout_seconds": 30,
+        "start_timeout_seconds": 90
+      },
+      "package": {
+        "path": "lab/boxedwine/kjorefiler/winamp-277-kcd-16-2001.zip",
+        "size": 1469390,
+        "sha256": "6551d37f8e2454832b3443079bfc5f8bf7c5e51181a7450ddad1759409e65d26"
+      },
+      "recipe": {
+        "nsis": {
+          "strings_offset": 4008,
+          "entries_offset": 0
+        },
+        "files": [
+          {
+            "from": "$INSTDIR\\winamp.exe",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/winamp.exe",
+            "size": 640000,
+            "sha256": "e31ec8fcf4d930083a3a66bbf98591d5ea8b52ddcae362202182461149ec834c"
+          },
+          {
+            "from": "$INSTDIR\\whatsnew.txt",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/whatsnew.txt",
+            "size": 30367,
+            "sha256": "1502d5c4449d0ca5cec34f4c20fb8e61c9d09d30db8e2534459bed29bf258f52"
+          },
+          {
+            "from": "$INSTDIR\\Plugins\\in_wave.dll",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/Plugins/in_wave.dll",
+            "size": 36352,
+            "sha256": "ef581bab9b7a001548c5fdfb51996d1e668060f369c3bec3b292e1c274f2aace"
+          },
+          {
+            "from": "$INSTDIR\\Plugins\\out_wave.dll",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/Plugins/out_wave.dll",
+            "size": 13824,
+            "sha256": "842bdf747eb93de198b7dd714940a56dc194d755d7d5ddfc48c16db4819916da"
+          },
+          {
+            "from": "$INSTDIR\\Plugins\\out_ds.dll",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/Plugins/out_ds.dll",
+            "size": 12800,
+            "sha256": "5185206fa4a60bec08cc4417047b91977bdc326226643517f8e3c723820a72e8"
+          },
+          {
+            "from": "$0\\vis_nsfs.dll",
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/Plugins/vis_nsfs.dll",
+            "size": 28160,
+            "sha256": "09812b342fd12d79483a4f64a914c24951b273b0930da5ba8f53794078182fc0"
+          }
+        ],
+        "config": [
+          {
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/Winamp.ini",
+            "lines": [
+              "[Winamp]",
+              "mb_open=0",
+              "newverchk=0",
+              "wx=118",
+              "wy=26",
+              "eq_wx=118",
+              "eq_wy=142",
+              "eq_open=1",
+              "pe_wx=118",
+              "pe_wy=258",
+              "pe_open=1",
+              "pe_width=275",
+              "pe_height=116",
+              "outname=out_ds.dll"
+            ]
+          },
+          {
+            "to": "home/username/.wine/drive_c/Program Files/Winamp/winamp.m3u",
+            "lines": [
+              "#EXTM3U",
+              "#EXTINF:16,Bootdisk testlyd",
+              "C:\\Bootdisk\\testlyd.wav"
+            ]
+          },
+          {
+            "to": "home/username/.wine/drive_c/windows/winamp.ini",
+            "lines": [
+              "[WinampReg]",
+              "NeedReg=0"
+            ]
+          }
+        ],
+        "test_sound": {
+          "to": "home/username/.wine/drive_c/Bootdisk/testlyd.wav",
+          "license": "CC0-1.0",
+          "size": 705644,
+          "sha256": "c5fef2d4f46b1da6dddde0f23f9dfbc750142e2eb19cd23b3584e494d01f49cc"
+        }
+      }
+    }
+  ]
+}

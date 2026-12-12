@@ -1,0 +1,83 @@
+/* Boxedwine-piloten på kildeposten. Bygger på catalog.css og cd-uttrykk.css. */
+.boxedwine { grid-column: 1 / -1; min-width: 0; margin: 0 0 6px; }
+.boxedwine [hidden] { display: none !important; }
+.boxedwine-trial {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: #fff7cf;
+  color: #4a3300;
+  font: 700 .75rem/1.5 var(--ui);
+  vertical-align: 2px;
+}
+/* Samme ramme hele veien: introduksjon, lastestatus og program bytter plass uten at siden hopper. */
+.boxedwine-stage {
+  position: relative;
+  box-sizing: content-box; /* rammen utenpå: bildet vises da i nøyaktig 1:1 */
+  width: min(100% - 2px, var(--gjest-bredde) * 1px);
+  aspect-ratio: var(--gjest-bredde) / var(--gjest-hoyde);
+  margin: 0 auto;
+  border: 1px solid var(--kcd-head, #0c2335);
+  background: linear-gradient(#174680, #0b2a52 70px, #0a2547);
+  overflow: hidden;
+}
+.boxedwine-card, .boxedwine-screen { position: absolute; inset: 0; transition: opacity 200ms ease; }
+.boxedwine-card {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  text-align: center;
+}
+.boxedwine-screen { opacity: 0; }
+.boxedwine[data-state="kjører"] .boxedwine-screen { opacity: 1; }
+/* pointer-events: et raskt klikk under overgangen skal treffe programmet, ikke kortet som tones ut. */
+.boxedwine[data-state="kjører"] .boxedwine-card { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 200ms ease, visibility 0s 200ms; }
+.boxedwine-title { margin: 0; font: 400 1.375rem/1.25 Arial, Verdana, sans-serif; }
+.boxedwine-detail { max-width: 26rem; margin: 0; color: var(--kcd-on-dark, #c3d5ea); font: .875rem/1.5 var(--ui); overflow-wrap: anywhere; }
+.boxedwine[data-state="feil"] .boxedwine-detail { color: #ffe08a; }
+.boxedwine-progress { width: min(18rem, 80%); height: 10px; accent-color: #6fa8e8; }
+.boxedwine-start { min-height: 40px; padding: 8px 22px; font-size: 1rem; font-weight: 700; }
+.boxedwine-frame { display: block; width: 100%; height: 100%; border: 0; }
+.boxedwine.has-guest-focus .boxedwine-stage { box-shadow: 0 0 0 3px #ffcc33; }
+.boxedwine-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.boxedwine-controls button { min-height: 36px; padding: 6px 14px; }
+.boxedwine-hint, .boxedwine-touch { margin: 8px auto 0; max-width: 40rem; color: var(--muted); font: .8125rem/1.5 var(--ui); text-align: center; }
+.boxedwine-touch { display: none; }
+.boxedwine-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.boxedwine.is-enlarged {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 10px;
+  background: #061d3a;
+}
+.boxedwine.is-enlarged .section-bar, .boxedwine.is-enlarged .boxedwine-touch { display: none; }
+.boxedwine.is-enlarged .boxedwine-stage {
+  flex: none;
+  width: min(100% - 2px, (100dvh - 110px) * var(--gjest-bredde) / var(--gjest-hoyde));
+}
+.boxedwine.is-enlarged .boxedwine-hint { color: var(--kcd-on-dark, #c3d5ea); }
+.boxedwine-enlarged { overflow: hidden; }
+
+@media (pointer: coarse), (max-width: 600px) { .boxedwine-touch { display: block; } }
+@media (max-width: 600px) {
+  .boxedwine-controls button { flex: 1 1 auto; min-height: 44px; }
+  .boxedwine-card { gap: 6px; padding: 8px 10px; }
+  .boxedwine-title { font-size: 1.125rem; }
+  .boxedwine-detail { font-size: .75rem; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boxedwine-card, .boxedwine-screen, .boxedwine[data-state="kjører"] .boxedwine-card { transition: none; }
+}
