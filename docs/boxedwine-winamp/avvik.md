@@ -20,6 +20,9 @@
 11. **Ett automatisk klikk** på tittellinjen i Winamp ved oppstart slår på lyden og gjør hurtigtastene aktive.
     Uten det måtte leseren klikke i vinduet først. Det starter ikke avspilling.
 
+12. **Skjult fane under oppstart** kan gi tidsavbrudd etter 90 sekunder. Det skjedde i WebKit med låst skjerm.
+    Leseren får «Prøv igjen».
+
 ## Funn underveis
 
 - **Volumkontrollen virket ikke** med Winamps vanlige lydutgang (`out_wave.dll`): knotten flyttet seg, men lyden var
